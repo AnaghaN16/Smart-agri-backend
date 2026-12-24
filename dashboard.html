@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Agriculture</title>
+<style>:root{color-scheme:light dark}body{font:16px system-ui;max-width:640px;margin:auto;padding:16px}td{padding:3px 12px 3px 0}button,input{font:inherit;margin:3px;padding:6px 10px}img{max-width:100%}</style>
+<h2>Smart Agriculture</h2><p id="status">Waiting for data…</p><table id="t"></table>
+<h3>Controls</h3><div id="btns"></div>
+<input id="crop" value="45,70" size="8"><button onclick="send('SET_CROP',crop.value)">Set crop lo,hi</button>
+<h3>Commands</h3><ul id="c"></ul><img id="leaf" hidden alt="Latest leaf photo">
+<script>
+let dev=null;
+for(const [n,v] of [['SET_PUMP','AUTO'],['SET_PUMP','ON'],['SET_PUMP','OFF'],['SET_RAIN','ON'],['SET_RAIN','OFF'],['RESET_ALARM',''],['CAPTURE','']]){
+  const b=document.createElement('button');b.textContent=(n+' '+v).trim();b.onclick=()=>send(n,v);btns.append(b)}
+async function send(name,value){
+  if(!dev)return alert('No device has connected yet');
+  const r=await fetch('/api/commands',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device_id:dev,name,value})});
+  if(!r.ok)alert((await r.json()).detail);load()}
+async function load(){
+  const s=await (await fetch('/api/state')).json(), d=s.reading;
+  if(d){dev=d.device_id;document.getElementById('status').textContent=(s.age_s>15?'OFFLINE':'Online')+' · '+dev+' · '+s.age_s+' s ago';
+    t.replaceChildren(...Object.entries(d).filter(([k])=>k!='ack').map(([k,v])=>{const r=document.createElement('tr');
+      for(const x of [k,typeof v=='object'?JSON.stringify(v):v]){const c=document.createElement('td');c.textContent=x;r.append(c)}return r}))}
+  c.replaceChildren(...s.commands.map(x=>{const l=document.createElement('li');l.textContent=`#${x.id} ${x.name} ${x.value}: ${x.done?'done':'pending'}`;return l}));
+  if(s.has_leaf){leaf.hidden=false;leaf.src='/api/leaf.jpg?'+Math.floor(Date.now()/15000)}}
+load();setInterval(load,3000);
+</script>
