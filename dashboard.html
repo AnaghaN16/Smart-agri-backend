@@ -1,24 +1,177 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Smart Agriculture</title>
-<style>:root{color-scheme:light dark}body{font:16px system-ui;max-width:640px;margin:auto;padding:16px}td{padding:3px 12px 3px 0}button,input{font:inherit;margin:3px;padding:6px 10px}img{max-width:100%}</style>
-<h2>Smart Agriculture</h2><p id="status">Waiting for data…</p><table id="t"></table>
-<h3>Controls</h3><div id="btns"></div>
-<input id="crop" value="45,70" size="8"><button onclick="send('SET_CROP',crop.value)">Set crop lo,hi</button>
-<h3>Commands</h3><ul id="c"></ul><img id="leaf" hidden alt="Latest leaf photo">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#f2f7f1;--card:#fff;--ink:#14281d;--mute:#53675a;--line:#d5e2d6;--leaf:#1f7a45;--water:#1769aa;--warn:#a85400;--soil:#e7ddcc}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1c15;--card:#172a1f;--ink:#e8f3ea;--mute:#9db5a5;--line:#2b4435;--leaf:#4cc47c;--water:#62b3ee;--warn:#f0a44b;--soil:#3a3527}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 Lexend,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header,main{max-width:860px;margin:auto;padding:16px}
+h1{font-size:1.4rem;margin:0}h2{font-size:1.25rem;margin:8px 0 4px}p{margin:4px 0 12px;color:var(--mute)}
+nav{display:flex;gap:6px;overflow-x:auto;margin-top:10px}
+nav a{padding:6px 14px;border-radius:99px;border:1px solid var(--line);color:var(--ink);text-decoration:none;white-space:nowrap}
+nav a[aria-current]{background:var(--leaf);border-color:var(--leaf);color:var(--bg)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.grid .box{margin:0}
+a.tile{color:inherit;text-decoration:none;font-size:2rem}a.tile:hover{border-color:var(--leaf)}
+a.tile b{display:block;font-size:1.1rem}a.tile span{display:block;font-size:.9rem;color:var(--mute)}
+.big{display:block;font-size:2rem;font-weight:600}
+.bar{position:relative;height:34px;border-radius:8px;background:var(--soil);margin:12px 0 4px;overflow:hidden}
+.bar i{position:absolute;top:0;bottom:0}
+#band{background:var(--leaf);opacity:.35}#mark{width:6px;margin-left:-3px;background:var(--water)}
+button,input{font:inherit;border-radius:10px;border:1px solid var(--line);padding:10px 16px;background:var(--card);color:var(--ink)}
+button{cursor:pointer;margin:0 6px 6px 0}button:hover{border-color:var(--leaf)}
+button.on{background:var(--leaf);border-color:var(--leaf);color:var(--bg)}
+input{width:90px}
+:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+#status{font-weight:600}.bad{color:var(--warn)}.good{color:var(--leaf)}
+ul{list-style:none;padding:0;margin:0}li{padding:8px 0;border-bottom:1px solid var(--line)}
+img{max-width:100%;border-radius:10px}
+[hidden]{display:none!important}
+</style>
+
+<header>
+  <h1>🌱 Smart Agriculture</h1>
+  <div id="status" role="status">Connecting…</div>
+  <nav>
+    <a href="#home">Home</a><a href="#field">Field readings</a><a href="#water">Water pump</a>
+    <a href="#crop">Crop settings</a><a href="#photo">Leaf photo</a><a href="#history">Activity</a>
+  </nav>
+  <div id="msg" role="alert" class="bad"></div>
+</header>
+
+<main>
+<section id="home">
+  <div class="box">
+    <h2 id="verdict">Waiting for your field device</h2>
+    <p id="advice">Readings appear here once the device connects.</p>
+    <div class="bar" aria-hidden="true"><i id="band"></i><i id="mark" hidden></i></div>
+    <p>Blue line: soil moisture now. Green area: the range you want.</p>
+  </div>
+  <div class="grid">
+    <a class="box tile" href="#field">🌡️<b>Field readings</b><span>Soil, temperature, humidity, rain and nutrients</span></a>
+    <a class="box tile" href="#water">💧<b>Water pump</b><span>Turn watering on, off or automatic</span></a>
+    <a class="box tile" href="#crop">🌾<b>Crop settings</b><span>Choose how moist the soil should stay</span></a>
+    <a class="box tile" href="#photo">📷<b>Leaf photo</b><span>Take and view a picture of your crop</span></a>
+    <a class="box tile" href="#history">📋<b>Activity</b><span>See whether your instructions were carried out</span></a>
+  </div>
+</section>
+
+<section id="field" hidden>
+  <h2>Field readings</h2><p>The latest values sent by your device.</p>
+  <div class="grid" id="readings"></div>
+</section>
+
+<section id="water" hidden>
+  <h2>Water pump</h2>
+  <div class="box">
+    <span class="big" id="pump">Unknown</span><p id="why"></p>
+    <button data-c="SET_PUMP" data-v="AUTO">Automatic</button>
+    <button data-c="SET_PUMP" data-v="ON">Turn pump on</button>
+    <button data-c="SET_PUMP" data-v="OFF">Turn pump off</button>
+  </div>
+  <div class="box">
+    <h2>Rain setting</h2><p>Tell the device to treat the weather as rainy or dry.</p>
+    <button data-c="SET_RAIN" data-v="ON">Set rain on</button>
+    <button data-c="SET_RAIN" data-v="OFF">Set rain off</button>
+  </div>
+  <div class="box">
+    <h2>Alarm</h2><p>Clear an alarm on the device after fixing the problem.</p>
+    <button data-c="RESET_ALARM" data-v="">Reset alarm</button>
+  </div>
+</section>
+
+<section id="crop" hidden>
+  <h2>Crop settings</h2><p>Set the driest and wettest soil moisture you want, from 0 to 100%.</p>
+  <form class="box" id="range">
+    <label>Driest % <input id="lo" type="number" min="0" max="100" step="any" required></label>
+    <label>Wettest % <input id="hi" type="number" min="0" max="100" step="any" required></label>
+    <button>Save range</button>
+  </form>
+</section>
+
+<section id="photo" hidden>
+  <h2>Leaf photo</h2><p>The latest picture from the field camera.</p>
+  <div class="box">
+    <button data-c="CAPTURE" data-v="">Take new photo</button>
+    <p id="nophoto">No photo yet.</p>
+    <img id="leaf" hidden alt="Latest leaf photo">
+  </div>
+</section>
+
+<section id="history" hidden>
+  <h2>Activity</h2><p>“Waiting” means the device has not confirmed the instruction yet.</p>
+  <div class="box"><ul id="log"><li>No instructions sent yet.</li></ul></div>
+</section>
+</main>
+
 <script>
+const $=id=>document.getElementById(id);
 let dev=null;
-for(const [n,v] of [['SET_PUMP','AUTO'],['SET_PUMP','ON'],['SET_PUMP','OFF'],['SET_RAIN','ON'],['SET_RAIN','OFF'],['RESET_ALARM',''],['CAPTURE','']]){
-  const b=document.createElement('button');b.textContent=(n+' '+v).trim();b.onclick=()=>send(n,v);btns.append(b)}
+const NAMES={'SET_PUMP AUTO':'Pump set to automatic','SET_PUMP ON':'Turn pump on','SET_PUMP OFF':'Turn pump off','SET_RAIN ON':'Rain on','SET_RAIN OFF':'Rain off','RESET_ALARM':'Reset alarm','CAPTURE':'Take photo'};
+const label=(n,v)=>n==='SET_CROP'?'Moisture range '+v.replace(',','% to ')+'%':NAMES[(n+' '+v).trim()]||n+' '+v;
+const show=(v,u='')=>v==null?'No data':typeof v==='boolean'?(v?'Yes':'No'):v+u;
+
+function route(){
+  const id=document.getElementById(location.hash.slice(1))?.tagName==='SECTION'?location.hash.slice(1):'home';
+  document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==id);
+  document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  scrollTo(0,0);
+}
+addEventListener('hashchange',route);route();
+
 async function send(name,value){
-  if(!dev)return alert('No device has connected yet');
-  const r=await fetch('/api/commands',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device_id:dev,name,value})});
-  if(!r.ok)alert((await r.json()).detail);load()}
+  if(!dev){$('msg').textContent='Not sent. No device has connected yet.';return}
+  try{
+    const r=await fetch('/api/commands',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device_id:dev,name,value})});
+    $('msg').textContent=r.ok?'Sent: '+label(name,value)+'. Check Activity to confirm it ran.':'Not sent. '+(await r.json()).detail;
+    load();
+  }catch{$('msg').textContent='Not sent. Check your internet connection.'}
+}
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>send(b.dataset.c,b.dataset.v));
+$('range').onsubmit=e=>{
+  e.preventDefault();
+  if(+$('lo').value>=+$('hi').value){$('msg').textContent='Driest must be lower than wettest.';return}
+  send('SET_CROP',$('lo').value+','+$('hi').value);
+};
+
+function render(s){
+  const d=s.reading;
+  if(d){
+    dev=d.device_id;
+    const off=s.age_s>15;
+    $('status').textContent=off?`Device offline. Last heard ${s.age_s} seconds ago.`:'Device online';
+    $('status').className=off?'bad':'good';
+    const m=d.soil_moisture_pct,lo=d.lo,hi=d.hi;
+    $('mark').hidden=m==null;
+    if(m!=null)$('mark').style.left=m+'%';
+    if(lo!=null&&hi!=null){
+      $('band').style.left=lo+'%';$('band').style.width=(hi-lo)+'%';
+      for(const [id,v] of [['lo',lo],['hi',hi]])if(!$(id).value&&document.activeElement!==$(id))$(id).value=v;
+    }
+    $('verdict').textContent=m==null?'No soil moisture reading':`Soil moisture is ${m}%`+(lo==null||hi==null?'':m<lo?', too dry':m>hi?', too wet':', just right');
+    $('advice').textContent=off?'These are old readings. Check the device power and Wi-Fi.':d.sensor_ok===false?'The device reports a sensor fault.':d.simulated?'This is simulated data.':'Live from your field.';
+    $('pump').textContent='Pump: '+show(d.pump_state);
+    $('why').textContent=[d.mode&&'Mode: '+d.mode,d.reason&&'Reason: '+d.reason].filter(Boolean).join('. ');
+    const c=d.crop_sensors||{};
+    $('readings').replaceChildren(...[
+      ['Soil moisture',show(m,'%')],['Temperature',show(d.temperature_c,' °C')],['Air humidity',show(d.humidity_pct,'%')],
+      ['Raining',show(d.rain)],['Nitrogen (N)',show(c.N,' mg/kg')],['Phosphorus (P)',show(c.P,' mg/kg')],
+      ['Potassium (K)',show(c.K,' mg/kg')],['Soil pH',show(c.ph)],['Rainfall',show(c.rain,' mm')],
+      ['Sensors working',show(d.sensor_ok)],['Camera working',show(d.cam_ok)]
+    ].map(([k,v])=>{const box=document.createElement('div');box.className='box';box.textContent=k;const b=document.createElement('span');b.className='big';b.textContent=v;box.append(b);return box}));
+  }else $('status').textContent='No device connected yet';
+  if(s.commands.length)$('log').replaceChildren(...s.commands.map(x=>{const l=document.createElement('li');l.textContent=(x.done?'✅ Done: ':'⏳ Waiting: ')+label(x.name,x.value);return l}));
+  if(s.has_leaf){$('leaf').hidden=false;$('nophoto').hidden=true;$('leaf').src='/api/leaf.jpg?'+Math.floor(Date.now()/15000)}
+}
 async function load(){
-  const s=await (await fetch('/api/state')).json(), d=s.reading;
-  if(d){dev=d.device_id;document.getElementById('status').textContent=(s.age_s>15?'OFFLINE':'Online')+' · '+dev+' · '+s.age_s+' s ago';
-    t.replaceChildren(...Object.entries(d).filter(([k])=>k!='ack').map(([k,v])=>{const r=document.createElement('tr');
-      for(const x of [k,typeof v=='object'?JSON.stringify(v):v]){const c=document.createElement('td');c.textContent=x;r.append(c)}return r}))}
-  c.replaceChildren(...s.commands.map(x=>{const l=document.createElement('li');l.textContent=`#${x.id} ${x.name} ${x.value}: ${x.done?'done':'pending'}`;return l}));
-  if(s.has_leaf){leaf.hidden=false;leaf.src='/api/leaf.jpg?'+Math.floor(Date.now()/15000)}}
+  try{const r=await fetch('/api/state');if(!r.ok)throw 0;render(await r.json())}
+  catch{$('status').textContent='Cannot reach the server. Retrying…';$('status').className='bad'}
+}
 load();setInterval(load,3000);
 </script>
+</html>
