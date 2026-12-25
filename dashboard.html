@@ -32,32 +32,79 @@ input{width:90px}
 ul{list-style:none;padding:0;margin:0}li{padding:8px 0;border-bottom:1px solid var(--line)}
 img{max-width:100%;border-radius:10px}
 [hidden]{display:none!important}
+
+:root{color-scheme:dark;--bg:#0c1f15;--card:rgba(20,52,34,.62);--ink:#eef8ef;--mute:#b2cbb9;--line:rgba(190,240,200,.18);--leaf:#a5df45;--water:#7ccbff;--warn:#ffb45c;--soil:rgba(255,255,255,.12)}
+body{min-height:100vh;background:radial-gradient(ellipse at 70% 0,#5c8a66 0,transparent 55%),repeating-conic-gradient(from 90deg at 50% 35%,#163d23 0 3deg,#0f2d1a 3deg 6deg) fixed}
+.box{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+header{position:fixed;inset:0 auto 0 0;width:220px;margin:0;overflow-y:auto;background:rgba(8,28,18,.88);border-right:1px solid var(--line)}
+nav{flex-direction:column;margin:20px 0}nav a{border-color:transparent;border-radius:10px;padding:10px 12px}
+main{margin:0 0 0 220px;max-width:1100px;padding:24px}
+.dash{display:grid;gap:12px;grid-template-columns:1fr 1.3fr 1fr;align-items:start}
+.ring{width:160px;aspect-ratio:1;margin:12px auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--leaf) calc(var(--p,0)*1%),var(--soil) 0);position:relative}
+.ring::before{content:"";position:absolute;inset:12px;border-radius:50%;background:#143422}
+.ring b{position:relative;font-size:2rem}
+.row{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.centre{text-align:center}.centre .sprout{font-size:7rem;line-height:1.4}
+@media(max-width:1000px){.dash{grid-template-columns:1fr}}
+@media(max-width:700px){header{position:static;width:auto}nav{flex-direction:row;margin:10px 0}main{margin:0}}
+
+header{display:flex;flex-direction:column;width:250px;padding:14px 10px;background:#141c17}
+main{margin-left:250px}
+.brand{display:flex;align-items:center;gap:10px}.brand h1{font-size:1.3rem}
+#fold{border:0;background:none;padding:8px;margin:0;display:flex}
+svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav a{display:flex;align-items:center;gap:14px;padding:10px}nav a:hover{background:#ffffff10}
+nav a[aria-current]{background:#ffffff1f;border-color:transparent;color:var(--ink)}
+#status{margin-top:auto;padding:12px 8px 4px;border-top:1px solid var(--line);font-size:.85rem}
+#msg{font-size:.85rem;padding:0 8px}
+@media(min-width:701px){body.mini header{width:64px}body.mini main{margin-left:64px}body.mini :is(h1,nav span,#status){display:none}}
+@media(max-width:700px){header{width:auto}main{margin-left:0}#fold{display:none}#status{margin-top:0}}
+
+header{width:270px;background:#1f1f1e;border-right:1px solid #3a3a38;color:#ecebe6;padding:18px 12px}
+main{margin-left:270px;max-width:1150px}
+.brand{justify-content:flex-start;padding:0 4px}.brand h1{font:600 1.7rem Georgia,serif}
+nav{gap:4px}nav a{color:#ecebe6;font-size:1rem}nav a[aria-current]{background:#3d3d3b;color:#fff}
+.hero{text-align:center;margin:8px 0 28px}
+.hero h2{font-size:clamp(2.2rem,5vw,3.8rem);line-height:1.1;margin:0 0 8px}
+.hero p{font-size:1.1rem}
+@media(min-width:701px){body.mini header{width:64px;padding-inline:10px}body.mini main{margin-left:64px}}
+@media(max-width:700px){header{width:auto}main{margin-left:0}}
+body{background:radial-gradient(ellipse at 70% 0,#3f6e4e 0,transparent 60%),linear-gradient(#15301f,#0b1d12) fixed}
+.dash{align-items:stretch}
 </style>
 
 <header>
-  <h1>🌱 Smart Agriculture</h1>
+  <div class="brand"><button id="fold" type="button" aria-label="Collapse or expand sidebar" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM9 5v14"/></svg></button></div>
+  <nav aria-label="Main"><a href="#home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg><span>Home</span></a><a href="#field" title="Field readings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/></svg><span>Field readings</span></a><a href="#water" title="Water pump"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s7 7 7 12a7 7 0 01-14 0c0-5 7-12 7-12z"/></svg><span>Water pump</span></a><a href="#crop" title="Crop settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6"/></svg><span>Crop settings</span></a><a href="#photo" title="Leaf photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3zM12 10a3.5 3.5 0 100 7 3.5 3.5 0 100-7"/></svg><span>Leaf photo</span></a><a href="#history" title="Activity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l4 2M12 3a9 9 0 100 18 9 9 0 100-18"/></svg><span>Activity</span></a></nav>
   <div id="status" role="status">Connecting…</div>
-  <nav>
-    <a href="#home">Home</a><a href="#field">Field readings</a><a href="#water">Water pump</a>
-    <a href="#crop">Crop settings</a><a href="#photo">Leaf photo</a><a href="#history">Activity</a>
-  </nav>
   <div id="msg" role="alert" class="bad"></div>
 </header>
 
 <main>
 <section id="home">
-  <div class="box">
-    <h2 id="verdict">Waiting for your field device</h2>
-    <p id="advice">Readings appear here once the device connects.</p>
-    <div class="bar" aria-hidden="true"><i id="band"></i><i id="mark" hidden></i></div>
-    <p>Blue line: soil moisture now. Green area: the range you want.</p>
-  </div>
-  <div class="grid">
-    <a class="box tile" href="#field">🌡️<b>Field readings</b><span>Soil, temperature, humidity, rain and nutrients</span></a>
-    <a class="box tile" href="#water">💧<b>Water pump</b><span>Turn watering on, off or automatic</span></a>
-    <a class="box tile" href="#crop">🌾<b>Crop settings</b><span>Choose how moist the soil should stay</span></a>
-    <a class="box tile" href="#photo">📷<b>Leaf photo</b><span>Take and view a picture of your crop</span></a>
-    <a class="box tile" href="#history">📋<b>Activity</b><span>See whether your instructions were carried out</span></a>
+  <div class="hero"><h2>Smart Agriculture Dashboard</h2><p>Your field, water and crop at a glance</p></div>
+  <div class="dash">
+    <div class="box centre">
+      <b>Soil moisture</b>
+      <div class="ring" id="ring"><b id="pct">--</b></div>
+      <h2 id="verdict">Waiting for your field device</h2>
+      <p id="advice">Readings appear here once the device connects.</p>
+      <div class="bar" aria-hidden="true"><i id="band"></i><i id="mark" hidden></i></div>
+      <p>Green area: the range you want.</p>
+    </div>
+    <div class="box centre">
+      <div class="sprout" id="sprout" aria-hidden="true">🌿</div>
+      <img id="homeleaf" hidden alt="Latest leaf photo">
+      <p><a href="#photo" style="color:var(--leaf)">Open leaf photo</a></p>
+    </div>
+    <div class="box">
+      <b>Right now</b>
+      <div class="row"><span>Temperature</span><b id="h-temp">No data</b></div>
+      <div class="row"><span>Air humidity</span><b id="h-hum">No data</b></div>
+      <div class="row"><span>Raining</span><b id="h-rain">No data</b></div>
+      <div class="row"><span>Pump</span><b id="h-pump">No data</b></div>
+      <div class="row"><span>Soil pH</span><b id="h-ph">No data</b></div>
+    </div>
   </div>
 </section>
 
@@ -122,6 +169,7 @@ function route(){
   document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   scrollTo(0,0);
 }
+$('fold').onclick=()=>$('fold').setAttribute('aria-expanded',!document.body.classList.toggle('mini'));
 addEventListener('hashchange',route);route();
 
 async function send(name,value){
@@ -158,6 +206,9 @@ function render(s){
     $('pump').textContent='Pump: '+show(d.pump_state);
     $('why').textContent=[d.mode&&'Mode: '+d.mode,d.reason&&'Reason: '+d.reason].filter(Boolean).join('. ');
     const c=d.crop_sensors||{};
+    $('pct').textContent=show(m,'%');$('ring').style.setProperty('--p',m||0);
+    $('h-temp').textContent=show(d.temperature_c,' °C');$('h-hum').textContent=show(d.humidity_pct,'%');
+    $('h-rain').textContent=show(d.rain);$('h-pump').textContent=show(d.pump_state);$('h-ph').textContent=show(c.ph);
     $('readings').replaceChildren(...[
       ['Soil moisture',show(m,'%')],['Temperature',show(d.temperature_c,' °C')],['Air humidity',show(d.humidity_pct,'%')],
       ['Raining',show(d.rain)],['Nitrogen (N)',show(c.N,' mg/kg')],['Phosphorus (P)',show(c.P,' mg/kg')],
@@ -166,7 +217,7 @@ function render(s){
     ].map(([k,v])=>{const box=document.createElement('div');box.className='box';box.textContent=k;const b=document.createElement('span');b.className='big';b.textContent=v;box.append(b);return box}));
   }else $('status').textContent='No device connected yet';
   if(s.commands.length)$('log').replaceChildren(...s.commands.map(x=>{const l=document.createElement('li');l.textContent=(x.done?'✅ Done: ':'⏳ Waiting: ')+label(x.name,x.value);return l}));
-  if(s.has_leaf){$('leaf').hidden=false;$('nophoto').hidden=true;$('leaf').src='/api/leaf.jpg?'+Math.floor(Date.now()/15000)}
+  if(s.has_leaf){$('leaf').hidden=false;$('nophoto').hidden=true;$('homeleaf').hidden=false;$('sprout').hidden=true;$('homeleaf').src=$('leaf').src='/api/leaf.jpg?'+Math.floor(Date.now()/15000)}
 }
 async function load(){
   try{const r=await fetch('/api/state');if(!r.ok)throw 0;render(await r.json())}
